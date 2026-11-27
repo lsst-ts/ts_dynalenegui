@@ -37,8 +37,9 @@ def widget(qtbot: QtBot) -> ControlPanel:
 
 
 def test_init(widget: ControlPanel) -> None:
-    assert len(widget._labels) == 5
+    assert len(widget._labels) == 4
     assert widget._labels["user_profile"].text() == "Operator"
+    assert not widget._indicator_state.isEnabled()
 
 
 def test_update_clock(widget: ControlPanel) -> None:

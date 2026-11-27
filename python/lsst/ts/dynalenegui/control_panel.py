@@ -33,7 +33,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from lsst.ts.guitool import create_group_box, create_label, set_button
+from lsst.ts.guitool import (
+    create_group_box,
+    create_label,
+    create_radio_indicators,
+    set_button,
+)
 
 
 class ControlPanel(QWidget):
@@ -59,11 +64,9 @@ class ControlPanel(QWidget):
             "date": create_label(),
             "time": create_label(),
             "system_state": create_label("INITIALIZED"),
-            "status_light": create_label(),
             "user_profile": create_label("Operator"),
         }
-        self._labels["status_light"].setObjectName("status_light")
-        self._labels["status_light"].setFixedSize(60, 16)
+        self._indicator_state = create_radio_indicators(1)[0]
 
         self._combo_box_user = QComboBox()
         self._combo_box_user.addItems(["Operator", "Engineer", "Admin"])
@@ -130,8 +133,8 @@ class ControlPanel(QWidget):
         status_layout.setSpacing(8)
 
         status_layout.addWidget(self._labels["system_state"])
-        status_layout.addWidget(self._labels["status_light"])
-        status_layout.addStretch()  # Keeps status light next to the text
+        status_layout.addWidget(self._indicator_state)
+        status_layout.addStretch()  # Keeps the indicator next to the text
 
         layout = QFormLayout()
         layout.setLabelAlignment(Qt.AlignLeft)

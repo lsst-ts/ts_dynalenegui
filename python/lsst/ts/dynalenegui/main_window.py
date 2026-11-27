@@ -108,52 +108,6 @@ class MainWindow(QMainWindow):
 
         self._add_tool_bar()
 
-        self.setStyleSheet("""
-            QMainWindow {
-                background-color: #e8e8e8;
-            }
-            QGroupBox {
-                font-weight: bold;
-                font-size: 13px;
-                border: 1px solid #b0b0b0;
-                border-radius: 4px;
-                margin-top: 10px;
-                background-color: #f0f0f0;
-                padding-top: 10px;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                left: 10px;
-                padding: 0 4px;
-            }
-            /* Status Light Square Style */
-            QLabel#status_light {
-                background-color: #55ff55;
-                border: 1px solid #33cc33;
-                border-radius: 2px;
-            }
-            QListWidget {
-                background-color: #ffffff;
-                border: 1px solid #b0b0b0;
-                font-size: 13px;
-            }
-            QListWidget::item:selected {
-                background-color: #2b82c5;
-                color: #ffffff;
-            }
-            QPushButton {
-                background-color: #e1e1e1;
-                border: 1px solid #adadad;
-                border-radius: 3px;
-                padding: 5px;
-            }
-            QPushButton:hover {
-                background-color: #e5f1fb;
-                border-color: #0078d7;
-            }
-        """)
-
         # Control Panel
         self._control_panel = ControlPanel(self.log)
 
