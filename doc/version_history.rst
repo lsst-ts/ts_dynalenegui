@@ -6,6 +6,19 @@
 Version History
 ##################
 
+.. _lsst.ts.dynalenegui-0.5.0:
+
+-------------
+0.5.0
+-------------
+
+* Add the **Model**, **Reporter**, **Status** and **SignalState** classes, and the **SystemState** enum.
+* Show the system state in **ControlPanel** with the indicator of **ts_guitool**, updated by the ``system_state`` signal.
+* Remove the stylesheet of **MainWindow**.
+* Connect the **Connect** and **Disconnect** actions of the toolbar to **Model**.
+* Add the command line option ``-s`` to run the simulation mode.
+* Add the unit tests of **Model** and **Reporter**.
+
 .. _lsst.ts.dynalenegui-0.4.0:
 
 -------------

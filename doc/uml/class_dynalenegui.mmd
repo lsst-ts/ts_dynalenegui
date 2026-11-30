@@ -4,5 +4,13 @@ namespace guitool {
   class TabTemplate
 }
 
+MainWindow *-- Model
 MainWindow *-- ControlPanel
 MainWindow *-- TabTemplate
+
+ControlPanel o-- Model
+
+Model *-- Reporter
+
+Reporter *-- Status
+Reporter *-- SignalState

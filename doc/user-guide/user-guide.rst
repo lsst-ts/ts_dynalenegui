@@ -27,6 +27,7 @@ Use the following command to see the available options:
 * ``-v``, ``--verbose``: print the log messages in the terminal.
 * ``-d``, ``--debuglevel``: `logging level <https://docs.python.org/3/library/logging.html#logging-levels>`_. The default is 20 (INFO).
 * ``--no-logfile``: do not write the log messages to a file.
+* ``-s``, ``--simulation``: run the simulation mode. **Connect** changes the system state to CONNECTED without a real controller.
 
 By default, a log file is created under the ``/rubin/dynalene/log`` directory.
 If it does not exist, the log file is created in the ``$HOME`` directory.
