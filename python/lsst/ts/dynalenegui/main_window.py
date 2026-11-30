@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
 from lsst.ts.guitool import TabTemplate
 
 from .control_panel import ControlPanel
+from .model import Model
 from .tab import (
     TabAirHandling,
     TabAlarms,
@@ -109,7 +110,8 @@ class MainWindow(QMainWindow):
         self._add_tool_bar()
 
         # Control Panel
-        self._control_panel = ControlPanel(self.log)
+        self.model = Model(self.log)
+        self._control_panel = ControlPanel(self.model)
 
         # Command List
         tabs: list[TabTemplate] = [
