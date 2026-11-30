@@ -41,8 +41,9 @@ def run_dynalenegui() -> None:
     is_verbose = parser.isSet(options[0])
     log_level = int(parser.value(options[1]))
     is_output_log_to_file = not parser.isSet(options[2])
+    is_simulation_mode = parser.isSet(options[3])
 
-    window_main = MainWindow(is_output_log_to_file, is_verbose, log_level=log_level)
+    window_main = MainWindow(is_output_log_to_file, is_verbose, is_simulation_mode, log_level=log_level)
     window_main.show()
 
     sys.exit(app.exec())
@@ -79,9 +80,12 @@ def create_parser() -> tuple[QCommandLineParser, list[QCommandLineOption]]:
 
     option_no_log_file = QCommandLineOption(["no-logfile"], "Do not write log messages to file.")
     parser.addOption(option_no_log_file)
+    option_simulation = QCommandLineOption(["s", "simulation"], "Run in simulation mode.")
+    parser.addOption(option_simulation)
 
     return parser, [
         option_verbose,
         option_log_level,
         option_no_log_file,
+        option_simulation,
     ]

@@ -66,6 +66,8 @@ class MainWindow(QMainWindow):
         Is outputting the log messages to file or not.
     is_output_log_on_screen : `bool`
         Is outputting the log messages on screen or not.
+    is_simulation_mode : `bool`
+        Is the simulation mode or not.
     log : `logging.Logger` or None, optional
         A logger. If None, a logger will be instantiated. (the default is
         None)
@@ -82,6 +84,7 @@ class MainWindow(QMainWindow):
         self,
         is_output_log_to_file: bool,
         is_output_log_on_screen: bool,
+        is_simulation_mode: bool,
         log: logging.Logger | None = None,
         log_level: int = logging.WARN,
     ) -> None:
@@ -110,7 +113,7 @@ class MainWindow(QMainWindow):
         self._add_tool_bar()
 
         # Control Panel
-        self.model = Model(self.log)
+        self.model = Model(self.log, is_simulation_mode=is_simulation_mode)
         self._control_panel = ControlPanel(self.model)
 
         # Command List
@@ -147,6 +150,11 @@ class MainWindow(QMainWindow):
         container = QWidget()
         container.setLayout(main_layout)
         self.setCentralWidget(container)
+
+        self.model.reporter.report_default()
+
+        if is_simulation_mode:
+            self.log.info("Running in simulation mode.")
 
     def _set_log(
         self,
@@ -277,12 +285,12 @@ class MainWindow(QMainWindow):
     def _callback_connect(self) -> None:
         """Connect to the dynalene controller."""
 
-        self.log.info("Connect action triggered.")
+        self.model.connect()
 
     def _callback_disconnect(self) -> None:
         """Disconnect from the dynalene controller."""
 
-        self.log.info("Disconnect action triggered.")
+        self.model.disconnect()
 
     def _callback_settings(self) -> None:
         """Show the application settings."""
