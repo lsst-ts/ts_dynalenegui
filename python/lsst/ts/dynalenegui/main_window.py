@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
 from lsst.ts.guitool import TabTemplate
 
 from .control_panel import ControlPanel
+from .model import Model
 from .tab import (
     TabAirHandling,
     TabAlarms,
@@ -65,6 +66,8 @@ class MainWindow(QMainWindow):
         Is outputting the log messages to file or not.
     is_output_log_on_screen : `bool`
         Is outputting the log messages on screen or not.
+    is_simulation_mode : `bool`
+        Is the simulation mode or not.
     log : `logging.Logger` or None, optional
         A logger. If None, a logger will be instantiated. (the default is
         None)
@@ -81,6 +84,7 @@ class MainWindow(QMainWindow):
         self,
         is_output_log_to_file: bool,
         is_output_log_on_screen: bool,
+        is_simulation_mode: bool,
         log: logging.Logger | None = None,
         log_level: int = logging.WARN,
     ) -> None:
@@ -108,54 +112,9 @@ class MainWindow(QMainWindow):
 
         self._add_tool_bar()
 
-        self.setStyleSheet("""
-            QMainWindow {
-                background-color: #e8e8e8;
-            }
-            QGroupBox {
-                font-weight: bold;
-                font-size: 13px;
-                border: 1px solid #b0b0b0;
-                border-radius: 4px;
-                margin-top: 10px;
-                background-color: #f0f0f0;
-                padding-top: 10px;
-            }
-            QGroupBox::title {
-                subcontrol-origin: margin;
-                subcontrol-position: top left;
-                left: 10px;
-                padding: 0 4px;
-            }
-            /* Status Light Square Style */
-            QLabel#status_light {
-                background-color: #55ff55;
-                border: 1px solid #33cc33;
-                border-radius: 2px;
-            }
-            QListWidget {
-                background-color: #ffffff;
-                border: 1px solid #b0b0b0;
-                font-size: 13px;
-            }
-            QListWidget::item:selected {
-                background-color: #2b82c5;
-                color: #ffffff;
-            }
-            QPushButton {
-                background-color: #e1e1e1;
-                border: 1px solid #adadad;
-                border-radius: 3px;
-                padding: 5px;
-            }
-            QPushButton:hover {
-                background-color: #e5f1fb;
-                border-color: #0078d7;
-            }
-        """)
-
         # Control Panel
-        self._control_panel = ControlPanel(self.log)
+        self.model = Model(self.log, is_simulation_mode=is_simulation_mode)
+        self._control_panel = ControlPanel(self.model)
 
         # Command List
         tabs: list[TabTemplate] = [
@@ -191,6 +150,11 @@ class MainWindow(QMainWindow):
         container = QWidget()
         container.setLayout(main_layout)
         self.setCentralWidget(container)
+
+        self.model.reporter.report_default()
+
+        if not is_simulation_mode:
+            raise RuntimeError("Only the simulation mode is supported at this time. Use the -s option.")
 
     def _set_log(
         self,
@@ -321,12 +285,12 @@ class MainWindow(QMainWindow):
     def _callback_connect(self) -> None:
         """Connect to the dynalene controller."""
 
-        self.log.info("Connect action triggered.")
+        self.model.connect()
 
     def _callback_disconnect(self) -> None:
         """Disconnect from the dynalene controller."""
 
-        self.log.info("Disconnect action triggered.")
+        self.model.disconnect()
 
     def _callback_settings(self) -> None:
         """Show the application settings."""

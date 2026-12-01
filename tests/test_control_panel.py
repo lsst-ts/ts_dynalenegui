@@ -23,22 +23,24 @@ import logging
 
 import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QPalette
 from pytestqt.qtbot import QtBot
 
-from lsst.ts.dynalenegui import ControlPanel
+from lsst.ts.dynalenegui import ControlPanel, Model, SystemState
 
 
 @pytest.fixture
 def widget(qtbot: QtBot) -> ControlPanel:
-    widget = ControlPanel(logging.getLogger())
+    widget = ControlPanel(Model(logging.getLogger()))
     qtbot.addWidget(widget)
 
     return widget
 
 
 def test_init(widget: ControlPanel) -> None:
-    assert len(widget._labels) == 5
+    assert len(widget._labels) == 4
     assert widget._labels["user_profile"].text() == "Operator"
+    assert not widget._indicator_state.isEnabled()
 
 
 def test_update_clock(widget: ControlPanel) -> None:
@@ -51,3 +53,15 @@ def test_callback_switch_user(qtbot: QtBot, widget: ControlPanel) -> None:
     qtbot.mouseClick(widget._button_switch_user, Qt.LeftButton)
 
     assert widget._labels["user_profile"].text() == "Engineer"
+
+
+def test_set_signal_state(widget: ControlPanel) -> None:
+    widget.model.reporter.report_system_state(SystemState.CONNECTED)
+
+    assert widget._labels["system_state"].text() == "CONNECTED"
+    assert widget._indicator_state.palette().color(QPalette.Base) == Qt.green
+
+    widget.model.reporter.report_system_state(SystemState.FAULT)
+
+    assert widget._labels["system_state"].text() == "FAULT"
+    assert widget._indicator_state.palette().color(QPalette.Base) == Qt.red

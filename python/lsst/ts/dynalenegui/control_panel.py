@@ -21,9 +21,8 @@
 
 __all__ = ["ControlPanel"]
 
-import logging
-
 from PySide6.QtCore import QDateTime, Qt, QTimer
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
@@ -33,7 +32,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from lsst.ts.guitool import create_group_box, create_label, set_button
+from lsst.ts.guitool import (
+    ButtonStatus,
+    create_group_box,
+    create_label,
+    create_radio_indicators,
+    set_button,
+    update_button_color,
+)
+
+from .enums import SystemState
+from .model import Model
+from .signals import SignalState
 
 
 class ControlPanel(QWidget):
@@ -41,29 +51,27 @@ class ControlPanel(QWidget):
 
     Parameters
     ----------
-    log : `logging.Logger`
-        A logger.
+    model : `Model`
+        Model class.
 
     Attributes
     ----------
-    log : `logging.Logger`
-        A logger.
+    model : `Model`
+        Model class.
     """
 
-    def __init__(self, log: logging.Logger) -> None:
+    def __init__(self, model: Model) -> None:
         super().__init__()
 
-        self.log = log
+        self.model = model
 
         self._labels = {
             "date": create_label(),
             "time": create_label(),
             "system_state": create_label("INITIALIZED"),
-            "status_light": create_label(),
             "user_profile": create_label("Operator"),
         }
-        self._labels["status_light"].setObjectName("status_light")
-        self._labels["status_light"].setFixedSize(60, 16)
+        self._indicator_state = create_radio_indicators(1)[0]
 
         self._combo_box_user = QComboBox()
         self._combo_box_user.addItems(["Operator", "Engineer", "Admin"])
@@ -77,6 +85,8 @@ class ControlPanel(QWidget):
         self._timer.timeout.connect(self._update_clock)
         self._timer.start(1000)
         self._update_clock()
+
+        self._set_signal_state(self.model.reporter.signals["state"])
 
     def _create_layout(self) -> QVBoxLayout:
         """Create the layout.
@@ -130,8 +140,8 @@ class ControlPanel(QWidget):
         status_layout.setSpacing(8)
 
         status_layout.addWidget(self._labels["system_state"])
-        status_layout.addWidget(self._labels["status_light"])
-        status_layout.addStretch()  # Keeps status light next to the text
+        status_layout.addWidget(self._indicator_state)
+        status_layout.addStretch()  # Keeps the indicator next to the text
 
         layout = QFormLayout()
         layout.setLabelAlignment(Qt.AlignLeft)
@@ -154,9 +164,40 @@ class ControlPanel(QWidget):
 
         user = self._combo_box_user.currentText()
         self._labels["user_profile"].setText(user)
-        self.log.info(f"Switched user to {user}.")
+        self.model.log.info(f"Switched user to {user}.")
 
     def _callback_logout(self) -> None:
         """Callback to logout."""
 
-        self.log.info("Logout clicked.")
+        self.model.log.info("Logout clicked.")
+
+    def _set_signal_state(self, signal_state: SignalState) -> None:
+        """Set the signal state.
+
+        Parameters
+        ----------
+        signal_state : `SignalState`
+            Signal state.
+        """
+
+        signal_state.system_state.connect(self._callback_system_state)
+
+    def _callback_system_state(self, state: int) -> None:
+        """Callback to update the system state.
+
+        Parameters
+        ----------
+        state : `int`
+            System state.
+        """
+
+        system_state = SystemState(state)
+        self._labels["system_state"].setText(system_state.name)
+
+        button_status = {
+            SystemState.INITIALIZED: ButtonStatus.Default,
+            SystemState.CONNECTED: ButtonStatus.Normal,
+            SystemState.FAULT: ButtonStatus.Error,
+        }[system_state]
+
+        update_button_color(self._indicator_state, QPalette.Base, button_status)
