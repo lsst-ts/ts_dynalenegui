@@ -46,10 +46,10 @@ def test_connect(qtbot: QtBot, model: Model) -> None:
     assert model.reporter.status.system_state == SystemState.CONNECTED
 
 
-def test_connect_no_simulation(qtbot: QtBot) -> None:
+def test_connect_no_simulation() -> None:
     model = Model(logging.getLogger())
 
-    with qtbot.assertNotEmitted(model.reporter.signals["state"].system_state):
+    with pytest.raises(RuntimeError):
         model.connect()
 
     assert model.reporter.status.system_state == SystemState.INITIALIZED

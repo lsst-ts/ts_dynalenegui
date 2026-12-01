@@ -52,13 +52,19 @@ class Model:
         self.reporter = Reporter(log)
 
     def connect(self) -> None:
-        """Connect to the controller."""
+        """Connect to the controller.
+
+        Raises
+        ------
+        RuntimeError
+            If not running in simulation mode.
+        """
 
         if self._is_simulation_mode:
             self.log.info("Connected to the controller in simulation mode.")
             self.reporter.report_system_state(SystemState.CONNECTED)
         else:
-            self.log.warning(
+            raise RuntimeError(
                 "Connection to the real controller is not supported yet. Use the simulation mode (-s)."
             )
 

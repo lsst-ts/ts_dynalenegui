@@ -29,7 +29,7 @@ from lsst.ts.dynalenegui import MainWindow, SystemState
 
 @pytest.fixture
 def widget(qtbot: QtBot) -> MainWindow:
-    widget = MainWindow(False, False, False, log_level=13)
+    widget = MainWindow(False, False, True, log_level=13)
     qtbot.addWidget(widget)
 
     return widget
@@ -64,12 +64,14 @@ def test_double_click_opens_tab(qtbot: QtBot, widget: MainWindow) -> None:
     assert tab.windowTitle() == "Commands"
 
 
-def test_callback_connect_disconnect(qtbot: QtBot) -> None:
-    widget = MainWindow(False, False, True, log_level=13)
-    qtbot.addWidget(widget)
-
+def test_callback_connect_disconnect(widget: MainWindow) -> None:
     widget._callback_connect()
     assert widget.model.reporter.status.system_state == SystemState.CONNECTED
 
     widget._callback_disconnect()
     assert widget.model.reporter.status.system_state == SystemState.INITIALIZED
+
+
+def test_init_no_simulation(qtbot: QtBot) -> None:
+    with pytest.raises(RuntimeError):
+        MainWindow(False, False, False, log_level=13)

@@ -153,8 +153,8 @@ class MainWindow(QMainWindow):
 
         self.model.reporter.report_default()
 
-        if is_simulation_mode:
-            self.log.info("Running in simulation mode.")
+        if not is_simulation_mode:
+            raise RuntimeError("Only the simulation mode is supported at this time. Use the -s option.")
 
     def _set_log(
         self,

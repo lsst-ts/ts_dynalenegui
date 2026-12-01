@@ -25,7 +25,7 @@ from PySide6 import QtCore
 
 
 class SignalState(QtCore.QObject):
-    """State signal to send the current state."""
+    """System state defined in the enum `SystemState` in `enums.py`"""
 
     # System state.
     system_state = QtCore.Signal(int)

@@ -16,7 +16,7 @@ Version History
 * Show the system state in **ControlPanel** with the indicator of **ts_guitool**, updated by the ``system_state`` signal.
 * Remove the stylesheet of **MainWindow**.
 * Connect the **Connect** and **Disconnect** actions of the toolbar to **Model**.
-* Add the command line option ``-s`` to run the simulation mode.
+* Add the command line option ``-s`` to run the simulation mode (required for now).
 * Add the unit tests of **Model** and **Reporter**.
 
 .. _lsst.ts.dynalenegui-0.4.0:
